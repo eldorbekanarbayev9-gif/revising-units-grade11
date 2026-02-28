@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reported Speech - English Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #f59e0b;
+            --secondary: #ef4444;
+            --dark: #111827;
+            --glass: rgba(255, 255, 255, 0.1);
+            --correct: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background: linear-gradient(135deg, #1f2937, #111827);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+
+        .hidden { display: none; }
+        h1, h2 { text-align: center; color: var(--primary); margin-bottom: 20px; }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.2);
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        .btn-home { background: #4b5563; margin-top: 15px; }
+
+        .score-board {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .score-item { border-left: 3px solid var(--primary); padding-left: 10px; }
+
+        .option {
+            background: rgba(255,255,255,0.1);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .option:hover { background: rgba(255,255,255,0.2); }
+        .selected { background: var(--primary) !important; color: white; }
+
+        .reading-text {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--secondary);
+            font-style: italic;
+        }
+
+        .status-bar { text-align: center; margin-bottom: 15px; opacity: 0.7; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div id="login-screen">
+        <h1>Reported Speech</h1>
+        <p style="text-align:center; margin-bottom:15px;">Master the rules of indirect speech:</p>
+        <input type="text" id="username" placeholder="Enter your name...">
+        <button class="btn" onclick="startApp()">Start Revision</button>
+    </div>
+
+    <div id="home-screen" class="hidden">
+        <h2 id="greet-user">Hello!</h2>
+        <div class="score-board">
+            <div class="score-item">Part 1 (MCQ): <span id="s-p1">0</span></div>
+            <div class="score-item">Part 2 (Fill): <span id="s-p2">0</span></div>
+            <div class="score-item">Part 3 (Transform): <span id="s-p3">0</span></div>
+            <div class="score-item">Part 4 (Questions): <span id="s-p4">0</span></div>
+            <div class="score-item" style="grid-column: span 2; font-weight: bold; color: var(--primary);">
+                TOTAL PROGRESS: <span id="s-total">0</span>/20
+            </div>
+        </div>
+        <button class="btn" onclick="openSection('part1')">1. Multiple Choice</button>
+        <button class="btn" onclick="openSection('part2')">2. Fill in the Blanks</button>
+        <button class="btn" onclick="openSection('part3')">3. Sentence Transformation</button>
+        <button class="btn" onclick="openSection('part4')">4. Reporting Questions</button>
+    </div>
+
+    <div id="game-area" class="hidden">
+        <div class="status-bar" id="game-status">Question 1/5</div>
+        <div id="game-content"></div>
+        <div style="display:flex; gap:10px; margin-top:20px;">
+            <button class="btn btn-home" style="flex:1" onclick="changeQ(-1)" id="prev-btn">Prev</button>
+            <button class="btn btn-home" style="flex:1" onclick="changeQ(1)" id="next-btn">Next</button>
+        </div>
+        <button class="btn" id="submit-btn" style="background:var(--correct); margin-top:10px; display:none;" onclick="finishSection()">Finish Section</button>
+        <button class="btn btn-home" onclick="goHome()">Back to Menu</button>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2>Section Done!</h2>
+        <div id="result-info" style="text-align:center; font-size:1.2rem; margin:20px 0;"></div>
+        <button class="btn" onclick="goHome()">Return to Home</button>
+    </div>
+</div>
+
+<script>
+    let studentName = "";
+    let currentMode = "";
+    let currentIdx = 0;
+    let scores = { part1: 0, part2: 0, part3: 0, part4: 0 };
+    let userAnswers = [];
+
+    const db = {
+        part1: [
+            { q: "She said, 'I am tired.' → She said that she ____ tired.", o: ["is", "was", "has been"], a: 1 },
+            { q: "Tom said, 'I will call you.' → Tom said he ____ call me.", o: ["will", "would", "can"], a: 1 },
+            { q: "Anna said, 'I have finished.' → Anna said she ____ finished.", o: ["has", "finished", "had"], a: 2 },
+            { q: "He said, 'I can swim.' → He said that he ____ swim.", o: ["can", "could", "will be able"], a: 1 },
+            { q: "Mary said, 'We are watching TV.' → They ____ watching TV.", o: ["are", "were", "watched"], a: 1 }
+        ],
+        part2: [
+            { t: "'I am learning English,' she said.", q: "She said that she ______ learning English.", type: "input", a: "was" },
+            { t: "'We went to Samarkand,' they said.", q: "They said that they ______ to Samarkand.", type: "input", a: "had gone" },
+            { t: "'I don’t like coffee,' he said.", q: "He said that he ______ like coffee.", type: "input", a: "didn't" },
+            { t: "'I will help you,' she said.", q: "She said that she ______ help me.", type: "input", a: "would" },
+            { t: "'I saw the movie yesterday,' he said.", q: "He said that he had seen the movie ______.", type: "input", a: "the day before" }
+        ],
+        part3: [
+            { t: "'I am busy now,' he said.", q: "He said that...", type: "input", a: "he was busy then" },
+            { t: "'We have never been to London,' they said.", q: "They said that...", type: "input", a: "they had never been to London" },
+            { t: "'I bought this book last week,' she said.", q: "She said that...", type: "input", a: "she had bought that book the week before" },
+            { t: "'I can't drive,' he said.", q: "He said that...", type: "input", a: "he couldn't drive" },
+            { t: "'I will finish the project tomorrow,' she said.", q: "She said that...", type: "input", a: "she would finish the project the next day" }
+        ],
+        part4: [
+            { t: "'Where do you live?' she asked me.", q: "She asked me where...", type: "input", a: "I lived" },
+            { t: "'Are you ready?' he asked her.", q: "He asked her if...", type: "input", a: "she was ready" },
+            { t: "'Why are you late?' the teacher asked.", q: "The teacher asked why...", type: "input", a: "I was late" },
+            { t: "'Did you finish the work?' she asked him.", q: "She asked him if...", type: "input", a: "he had finished the work" },
+            { t: "'When will you come?' he asked me.", q: "He asked me when...", type: "input", a: "I would come" }
+        ]
+    };
+
+    function startApp() {
+        studentName = document.getElementById('username').value;
+        if(!studentName) return alert("Please enter your name!");
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('home-screen').classList.remove('hidden');
+        document.getElementById('greet-user').innerText = `Welcome, ${studentName}!`;
+        updateScores();
+    }
+
+    function updateScores() {
+        document.getElementById('s-p1').innerText = scores.part1;
+        document.getElementById('s-p2').innerText = scores.part2;
+        document.getElementById('s-p3').innerText = scores.part3;
+        document.getElementById('s-p4').innerText = scores.part4;
+        document.getElementById('s-total').innerText = scores.part1 + scores.part2 + scores.part3 + scores.part4;
+    }
+
+    function openSection(mode) {
+        currentMode = mode;
+        currentIdx = 0;
+        userAnswers = new Array(db[mode].length).fill("");
+        document.getElementById('home-screen').classList.add('hidden');
+        document.getElementById('game-area').classList.remove('hidden');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const container = document.getElementById('game-content');
+        const status = document.getElementById('game-status');
+        const data = db[currentMode][currentIdx];
+        const total = db[currentMode].length;
+
+        status.innerText = `Part: ${currentMode.replace('part','')} - Question ${currentIdx + 1} / ${total}`;
+        container.innerHTML = "";
+
+        if(data.t) container.innerHTML += `<div class="reading-text">${data.t}</div>`;
+        container.innerHTML += `<p style="margin-bottom:15px; font-size:1rem;">${data.q}</p>`;
+
+        if(data.type === "input") {
+            container.innerHTML += `<input type="text" id="ans-input" value="${userAnswers[currentIdx]}" oninput="saveTextAns(this.value)" placeholder="Type your answer...">`;
+        } else {
+            data.o.forEach((opt, i) => {
+                container.innerHTML += `<div class="option ${userAnswers[currentIdx] === i ? 'selected' : ''}" onclick="selectOpt(${i})">${opt}</div>`;
+            });
+        }
+
+        document.getElementById('prev-btn').style.visibility = (currentIdx === 0) ? 'hidden' : 'visible';
+        document.getElementById('next-btn').style.display = (currentIdx === total-1) ? 'none' : 'block';
+        document.getElementById('submit-btn').style.display = (currentIdx === total-1) ? 'block' : 'none';
+    }
+
+    function selectOpt(i) { userAnswers[currentIdx] = i; renderQuestion(); }
+    function saveTextAns(val) { userAnswers[currentIdx] = val; }
+    function changeQ(dir) { currentIdx += dir; renderQuestion(); }
+
+    function finishSection() {
+        let correctCount = 0;
+        const data = db[currentMode];
+        
+        data.forEach((item, i) => {
+            let user = String(userAnswers[i]).toLowerCase().trim().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
+            let target = String(item.a).toLowerCase().trim().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
+            if(user === target) correctCount++;
+        });
+
+        scores[currentMode] = correctCount;
+        document.getElementById('game-area').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('result-info').innerText = `${correctCount} / ${data.length} correct!`;
+        updateScores();
+    }
+
+    function goHome() {
+        document.getElementById('game-area').classList.add('hidden');
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('home-screen').classList.remove('hidden');
+    }
+</script>
+
+</body>
+</html>

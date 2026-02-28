@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite English | Social Media Mastery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e14;
+            --bg-secondary: #141b26;
+            --accent-gold: #d4af37;
+            --accent-gold-hover: #f9d77e;
+            --text-primary: #ffffff;
+            --text-secondary: #a0aec0;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --success: #48bb78;
+            --error: #f56565;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-primary); color: var(--text-primary); min-height: 100vh; overflow-x: hidden; line-height: 1.6; }
+
+        .hidden { display: none !important; }
+        
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            padding: 30px;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .home-btn {
+            position: absolute; top: 15px; right: 15px;
+            background: rgba(255,255,255,0.1); border: 1px solid var(--glass-border);
+            color: var(--accent-gold); padding: 8px 15px; border-radius: 8px;
+            cursor: pointer; font-size: 0.8rem; font-weight: 600; z-index: 10;
+        }
+        .home-btn:hover { background: var(--accent-gold); color: black; }
+
+        #welcome-screen { height: 100vh; display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; }
+        .logo-gold { 
+            font-size: clamp(2.5rem, 8vw, 4rem); font-weight: 800; 
+            background: linear-gradient(to bottom, #f9d77e, #d4af37); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+            margin-bottom: 10px; letter-spacing: -1px;
+        }
+
+        input[type="text"], textarea {
+            width: 100%; padding: 16px; border-radius: 12px; border: 1px solid var(--glass-border); 
+            background: var(--bg-secondary); color: white; outline: none; margin-bottom: 15px; font-size: 1rem;
+        }
+
+        .btn-gold {
+            background: var(--accent-gold); color: #000; padding: 14px 30px; border-radius: 12px; 
+            border: none; font-weight: 700; cursor: pointer; text-transform: uppercase; 
+            width: 100%; transition: var(--transition);
+        }
+        .btn-gold:hover { background: var(--accent-gold-hover); transform: translateY(-2px); }
+
+        #main-container { max-width: 900px; margin: 100px auto 40px; padding: 20px; }
+        .module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 30px; }
+        .module-box { 
+            min-height: 160px; display: flex; flex-direction: column; justify-content: center; 
+            padding: 20px; cursor: pointer; border: 1px solid var(--glass-border); text-align: center; 
+        }
+        .module-box:hover { border-color: var(--accent-gold); transform: translateY(-5px); }
+
+        .flashcard { min-height: 400px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        .vocab-word { font-size: 3rem; color: var(--accent-gold); margin-bottom: 10px; font-weight: 800; }
+        .timer-circle { font-size: 3rem; font-weight: 800; color: var(--error); margin: 20px 0; }
+        .sample-box { background: rgba(72, 187, 120, 0.08); border-left: 4px solid var(--success); padding: 20px; margin-top: 20px; border-radius: 8px; text-align: left; }
+
+        .nav-controls { display: flex; justify-content: space-between; margin-top: 30px; gap: 15px; width: 100%; }
+        .btn-nav { background: var(--bg-secondary); border: 1px solid var(--glass-border); color: white; padding: 12px 25px; border-radius: 8px; cursor: pointer; flex: 1; transition: 0.2s; }
+        .btn-nav:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+    </style>
+</head>
+<body>
+
+    <section id="welcome-screen">
+        <div class="logo-gold">ELITE ENGLISH</div>
+        <p style="color: var(--text-secondary); margin-bottom: 30px; letter-spacing: 4px; font-weight: 600;">SOCIAL MEDIA MASTERY</p>
+        <div style="width: 100%; max-width: 400px; padding: 20px;">
+            <div class="glass-card">
+                <input type="text" id="user-name" placeholder="Enter your full name">
+                <button class="btn-gold" onclick="startCourse()">ENTER CLASSROOM</button>
+            </div>
+        </div>
+    </section>
+
+    <header id="top-nav" class="hidden" style="position: fixed; top:0; width:100%; padding:15px 5%; display:flex; justify-content:space-between; align-items: center; background: rgba(10,14,20,0.8); backdrop-filter: blur(15px); border-bottom: 1px solid var(--glass-border); z-index:100;">
+        <div class="logo-gold" style="font-size: 1.2rem; margin:0; cursor:pointer;" onclick="goHome()">ELITE ENGLISH</div>
+        <div id="user-display" style="font-weight:600; color: var(--accent-gold); font-size: 0.9rem;"></div>
+    </header>
+
+    <div id="main-container" class="hidden">
+        
+        <div id="dashboard">
+            <h1 style="font-size: 2.2rem; letter-spacing: -1px;">Xush kelibsiz, <span id="span-name" style="color: var(--accent-gold);">Candidate</span>!</h1>
+            <div class="module-grid">
+                <div class="module-box glass-card" onclick="openSection('vocabulary')">
+                    <h3 style="color: var(--accent-gold);">Vocabulary</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top:10px;">Learn key terms with examples.</p>
+                </div>
+                <div class="module-box glass-card" onclick="openSection('matching')">
+                    <h3 style="color: var(--accent-gold);">Revision</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top:10px;">Shuffle Matching Test.</p>
+                </div>
+                <div class="module-box glass-card" onclick="openSection('reading')">
+                    <h3 style="color: var(--accent-gold);">Reading</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top:10px;">10 Mini-texts with Quiz.</p>
+                </div>
+                <div class="module-box glass-card" onclick="openSection('speaking')">
+                    <h3 style="color: var(--accent-gold);">Speaking</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top:10px;">Interactive Speaking Drill.</p>
+                </div>
+                <div class="module-box glass-card" style="grid-column: 1 / -1; min-height: 120px;" onclick="openSection('writing')">
+                    <h3 style="color: var(--accent-gold);">Writing Task</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top:10px;">20-minute Essay Session.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="vocabulary" class="hidden">
+            <div class="glass-card flashcard">
+                <button class="home-btn" onclick="goHome()">Home</button>
+                <div id="vocab-card-content" style="width: 100%;"></div>
+                <div class="nav-controls">
+                    <button class="btn-nav" onclick="prevVocab()">Previous</button>
+                    <button class="btn-nav" onclick="nextVocab()">Next</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="matching" class="hidden">
+            <div class="glass-card">
+                <button class="home-btn" onclick="goHome()">Home</button>
+                <h2 style="margin-bottom: 25px; color: var(--accent-gold);">Vocabulary Match</h2>
+                <div id="matching-list"></div>
+                <button class="btn-gold" style="margin-top: 30px;" onclick="checkMatching()">Submit Results</button>
+            </div>
+        </div>
+
+        <div id="reading" class="hidden">
+            <div class="glass-card">
+                <button class="home-btn" onclick="goHome()">Home</button>
+                <h2 style="margin-bottom:20px; color: var(--accent-gold);">Reading Practice</h2>
+                <div id="reading-area"></div>
+            </div>
+        </div>
+
+        <div id="speaking" class="hidden">
+            <div class="glass-card">
+                <button class="home-btn" onclick="goHome()">Home</button>
+                <h2 style="margin-bottom:25px; color: var(--accent-gold);">Speaking Section</h2>
+                <p id="speaking-question" style="font-size: 1.3rem; margin-bottom: 20px; font-weight: 500;"></p>
+                <div id="speaking-timer" class="timer-circle">20</div>
+                <button class="btn-gold" id="speak-start-btn" onclick="startSpeakingTimer()">Start Timer</button>
+                <button class="btn-gold hidden" id="speak-next-btn" onclick="nextSpeakingQuestion()">Next Question</button>
+                <div id="speaking-sample" class="sample-box hidden"></div>
+            </div>
+        </div>
+
+        <div id="writing" class="hidden">
+            <div class="glass-card">
+                <button class="home-btn" onclick="goHome()">Home</button>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+                    <h2 style="color: var(--accent-gold);">Writing Assessment</h2>
+                    <div id="writing-timer" style="font-size: 1.8rem; color: var(--error); font-weight: 800;">20:00</div>
+                </div>
+                <p style="margin-bottom: 20px; padding-bottom: 15px;">
+                    <strong style="color: var(--accent-gold);">Topic:</strong> Social media advantages & disadvantages. (100+ words)
+                </p>
+                <textarea id="writing-input" rows="10" placeholder="Write here..."></textarea>
+                <button class="btn-gold" id="writing-submit-btn" onclick="submitWriting()">Submit Essay</button>
+                <div id="writing-sample" class="sample-box hidden"></div>
+            </div>
+        </div>
+
+    </div>
+
+<script>
+    // 1. FULL VOCABULARY DATABASE (32 WORDS)
+    const vocabulary = [
+        {w: "Platform", m: "Ijtimoiy tarmoq platformasi", e: "Instagram is a popular social media platform."},
+        {w: "User", m: "Foydalanuvchi", e: "There are millions of users on this app."},
+        {w: "Follower", m: "Obunachi", e: "She has over 10,000 followers."},
+        {w: "Influencer", m: "Ta’sir ko‘rsatuvchi bloger", e: "Many influencers promote products online."},
+        {w: "Content", m: "Kontent, material", e: "He creates educational content."},
+        {w: "Privacy", m: "Shaxsiylik", e: "Privacy is a major concern on social media."},
+        {w: "Addiction", m: "Qaramlik", e: "Social media addiction is becoming common."},
+        {w: "Cyberbullying", m: "Internet orqali haqorat", e: "Cyberbullying can seriously affect teenagers."},
+        {w: "Engagement", m: "Faollik (like, comment, share)", e: "This post received high engagement."},
+        {w: "Algorithm", m: "Algoritm", e: "The algorithm shows content based on your interests."},
+        {w: "Addictive", m: "Qaram qiluvchi", e: "Social media can be addictive."},
+        {w: "Influential", m: "Ta’sirli", e: "Influential bloggers can shape opinions."},
+        {w: "Interactive", m: "Interaktiv", e: "Social media is more interactive than TV."},
+        {w: "Time-consuming", m: "Ko‘p vaqt oladigan", e: "Scrolling is very time-consuming."},
+        {w: "Fake", m: "Soxta", e: "There is a lot of fake news online."},
+        {w: "Viral", m: "Tez tarqaladigan", e: "The video went viral."},
+        {w: "Toxic", m: "Zararli muhit", e: "Some online communities are toxic."},
+        {w: "Informative", m: "Ma’lumotli", e: "I follow informative pages."},
+        {w: "Scroll", m: "Pastga surib ko‘rmoq", e: "I scroll through Instagram every evening."},
+        {w: "Post", m: "Joylamoq", e: "She posts photos daily."},
+        {w: "Share", m: "Ulashmoq", e: "He shared an interesting article."},
+        {w: "Comment", m: "Izoh qoldirmoq", e: "People often comment on viral videos."},
+        {w: "Like", m: "Yoqtirmoq", e: "I liked your post."},
+        {w: "Follow / Unfollow", m: "Obuna bo‘lmoq / bekor qilmoq", e: "I follow educational pages."},
+        {w: "Promote", m: "Reklama qilmoq", e: "Companies promote their products online."},
+        {w: "Influence", m: "Ta’sir qilmoq", e: "Social media influences young people."},
+        {w: "Log in / Log out", m: "Tizimga kirmoq / chiqmoq", e: "I log in every morning."},
+        {w: "Sign up", m: "Ro‘yxatdan o‘tmoq", e: "I signed up for a new platform."},
+        {w: "Scroll through", m: "Ko‘z yugurtirmoq", e: "She scrolled through her feed."},
+        {w: "Check out", m: "Ko‘rib chiqmoq", e: "Check out my new post!"},
+        {w: "Keep up with", m: "Kuzatib bormoq", e: "I use social media to keep up with friends."},
+        {w: "Go viral", m: "Tez mashhur bo‘lib ketmoq", e: "His video went viral overnight."},
+        {w: "Be glued to your phone", m: "Telefonga yopishib qolmoq", e: "Teenagers are glued to their phones."}
+    ];
+
+    // 2. FULL READING DATABASE (10 TEXTS)
+    const readingTasks = [
+        {t: "Many people spend hours to **scroll through** their social media feeds every day. This habit can be very **time-consuming** and often leads to **addiction**. It is important to **cut down on** screen time to stay healthy.", q: "What is the main danger mentioned?", o: ["Privacy issues", "Social media addiction", "Slow internet"], c: 1},
+        {t: "A video can **go viral** in just a few hours if the **algorithm** promotes it. This helps many **influencers** to gain thousands of **followers** quickly. However, not all viral content is **informative**.", q: "How do influencers gain followers quickly?", o: ["By paying money", "Through the algorithm", "By posting fake news"], c: 1},
+        {t: "Social media is very **interactive**, allowing users to **share** and **comment** on posts. This high **engagement** makes people feel connected. But sometimes, online communities can become **toxic**.", q: "What makes social media different from TV?", o: ["It is interactive", "It is free", "It is boring"], c: 0},
+        {t: "Maintaining **privacy** is a major concern for every **user**. You should be careful about the **content** you **post** online. Once something is shared, it can be hard to delete it completely.", q: "Why should users be careful about their posts?", o: ["To get more likes", "Due to privacy concerns", "To follow more people"], c: 1},
+        {t: "Some teenagers are **glued to their phones** all night long. This behavior often results from the **addictive** nature of modern **platforms**. Experts suggest that users should **log out** before sleep.", q: "What do experts suggest?", o: ["Logging out before sleep", "Posting more photos", "Following influencers"], c: 0},
+        {t: "**Cyberbullying** can seriously affect mental health. If you **run into** a **toxic** person online, it is best to **unfollow** or block them. Always report harmful **comments**.", q: "What should you do if you meet a toxic person?", o: ["Argue with them", "Unfollow or block them", "Share their post"], c: 1},
+        {t: "Companies use social media to **promote** their products. They target specific **users** based on their interests. This is why you often see ads after you **like** a certain post.", q: "Why do companies target specific users?", o: ["To stop cyberbullying", "To promote products effectively", "To increase privacy"], c: 1},
+        {t: "It is easy to find **fake** news online. Users should always check the source before they **share** an article. Following **informative** pages can help you get the truth.", q: "What should you do before sharing an article?", o: ["Check the source", "Comment on it", "Log out"], c: 0},
+        {t: "When you **sign up** for a new app, you must agree to their terms. Many **users** ignore this and lose control over their data. Keeping up with **privacy** settings is essential.", q: "What do many users ignore?", o: ["Follower count", "The terms and conditions", "Profile picture"], c: 1},
+        {t: "I often **scroll** through my feed to **keep up with** my old friends. It is nice to see their **content** and **like** their photos. However, I try to limit my usage.", q: "Why does the author use social media?", o: ["To go viral", "To keep up with friends", "To run into influencers"], c: 1}
+    ];
+
+    const speakingQs = ["Do you like social media?", "How often do you check your phone?", "What is your favorite app?", "Do you prefer texting or calling?"];
+    const speakingSamples = [
+        "Yes, I really enjoy it! I use **platforms** like Instagram to **keep up with** my friends. It’s very **interactive** and fun.",
+        "To be honest, I'm almost **glued to my phone**. I **scroll through** my feed every morning. I need to **cut down on** it.",
+        "My favorite is TikTok because the **algorithm** shows me very **informative** videos. Sometimes a video **goes viral**!",
+        "I prefer texting because I can send photos and **share** links easily. However, calling is better for quick news."
+    ];
+
+    let currentVocabIdx = 0;
+    let currentSpeakIdx = 0;
+    let speakInterval, writeInterval;
+
+    function startCourse() {
+        const name = document.getElementById('user-name').value;
+        if(!name) return alert("Enter your name!");
+        document.getElementById('span-name').innerText = name;
+        document.getElementById('user-display').innerText = "STUDENT: " + name.toUpperCase();
+        document.getElementById('welcome-screen').classList.add('hidden');
+        document.getElementById('top-nav').classList.remove('hidden');
+        document.getElementById('main-container').classList.remove('hidden');
+    }
+
+    function goHome() {
+        document.querySelectorAll('#main-container > div').forEach(div => div.classList.add('hidden'));
+        document.getElementById('dashboard').classList.remove('hidden');
+        clearInterval(speakInterval);
+        clearInterval(writeInterval);
+    }
+
+    function openSection(id) {
+        document.querySelectorAll('#main-container > div').forEach(div => div.classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+        if(id === 'vocabulary') updateVocab();
+        if(id === 'matching') setupMatching();
+        if(id === 'reading') setupReading();
+        if(id === 'speaking') setupSpeaking();
+        if(id === 'writing') startWritingTimer();
+    }
+
+    function updateVocab() {
+        const item = vocabulary[currentVocabIdx];
+        document.getElementById('vocab-card-content').innerHTML = `
+            <div class="vocab-word">${item.w}</div>
+            <p style="color: var(--accent-gold); font-size: 1.4rem;">${item.m}</p>
+            <div class="sample-box"><i>"${item.e}"</i></div>
+            <p style="margin-top:10px; font-size:0.8rem; opacity:0.5">${currentVocabIdx+1}/${vocabulary.length}</p>
+        `;
+    }
+
+    function nextVocab() { if(currentVocabIdx < vocabulary.length-1) {currentVocabIdx++; updateVocab();} }
+    function prevVocab() { if(currentVocabIdx > 0) {currentVocabIdx--; updateVocab();} }
+
+    function setupMatching() {
+        const list = document.getElementById('matching-list');
+        const allTranslations = vocabulary.map(v => v.m);
+        list.innerHTML = vocabulary.map((v, i) => {
+            const shuffled = [...allTranslations].sort(() => Math.random() - 0.5);
+            return `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; background:rgba(255,255,255,0.03); padding:10px; border-radius:8px;">
+                    <span style="width:35%; font-weight:600">${v.w}</span>
+                    <select id="match-${i}" style="width:60%; background:#000; color:gold; border:1px solid #444; padding:8px; border-radius:5px;">
+                        <option value="">Select...</option>
+                        ${shuffled.map(m => `<option value="${m}">${m}</option>`).join('')}
+                    </select>
+                </div>`;
+        }).join('');
+    }
+
+    function checkMatching() {
+        let score = 0;
+        vocabulary.forEach((v, i) => {
+            const el = document.getElementById(`match-${i}`);
+            if(el.value === v.m) { score++; el.style.borderColor = "var(--success)"; }
+            else el.style.borderColor = "var(--error)";
+        });
+        alert(`Your Score: ${score} / ${vocabulary.length}`);
+    }
+
+    function setupReading() {
+        const area = document.getElementById('reading-area');
+        area.innerHTML = readingTasks.map((rt, i) => `
+            <div class="glass-card" style="margin-bottom:20px; border-left:4px solid var(--accent-gold)">
+                <p style="line-height:1.8">${rt.t.replace(/\*\*(.*?)\*\*/g, '<b style="color:gold">$1</b>')}</p>
+                <div style="margin-top:15px; background:rgba(0,0,0,0.2); padding:15px; border-radius:10px;">
+                    <p><b>${rt.q}</b></p>
+                    <div style="display:grid; gap:10px; margin-top:10px">
+                        ${rt.o.map((opt, oi) => `<button class="btn-nav" onclick="checkRead(this, ${oi}, ${rt.c})">${opt}</button>`).join('')}
+                    </div>
+                </div>
+            </div>`).join('');
+    }
+
+    function checkRead(btn, sel, cor) {
+        btn.parentElement.querySelectorAll('button').forEach(b => b.style.background = "#141b26");
+        btn.style.background = (sel === cor) ? "var(--success)" : "var(--error)";
+        btn.style.color = "white";
+    }
+
+    function setupSpeaking() {
+        document.getElementById('speaking-question').innerText = "Q: " + speakingQs[currentSpeakIdx];
+        document.getElementById('speaking-sample').classList.add('hidden');
+        document.getElementById('speak-start-btn').classList.remove('hidden');
+        document.getElementById('speak-next-btn').classList.add('hidden');
+        document.getElementById('speaking-timer').innerText = "20";
+    }
+
+    function startSpeakingTimer() {
+        let time = 20;
+        document.getElementById('speak-start-btn').classList.add('hidden');
+        if (speakInterval) clearInterval(speakInterval);
+        speakInterval = setInterval(() => {
+            time--;
+            document.getElementById('speaking-timer').innerText = time;
+            if(time <= 0) { clearInterval(speakInterval); showSpeakingSample(); }
+        }, 1000);
+    }
+
+    function showSpeakingSample() {
+        document.getElementById('speaking-sample').innerHTML = `<strong style="color:var(--success)">Elite Sample:</strong><br>${speakingSamples[currentSpeakIdx]}`;
+        document.getElementById('speaking-sample').classList.remove('hidden');
+        const nextBtn = document.getElementById('speak-next-btn');
+        nextBtn.classList.remove('hidden');
+        if(currentSpeakIdx >= speakingQs.length - 1) {
+            nextBtn.innerText = "Finish Section";
+            nextBtn.onclick = () => { currentSpeakIdx=0; goHome(); };
+        } else {
+            nextBtn.innerText = "Next Question";
+            nextBtn.onclick = nextSpeakingQuestion;
+        }
+    }
+
+    function nextSpeakingQuestion() { currentSpeakIdx++; setupSpeaking(); }
+
+    function startWritingTimer() {
+        let wTime = 1200;
+        clearInterval(writeInterval);
+        writeInterval = setInterval(() => {
+            wTime--;
+            let min = Math.floor(wTime/60);
+            let sec = wTime%60;
+            document.getElementById('writing-timer').innerText = `${min}:${sec < 10 ? '0'+sec : sec}`;
+            if(wTime <= 0) { clearInterval(writeInterval); submitWriting(); }
+        }, 1000);
+    }
+
+    function submitWriting() {
+        clearInterval(writeInterval);
+        document.getElementById('writing-input').disabled = true;
+        document.getElementById('writing-submit-btn').classList.add('hidden');
+        document.getElementById('writing-sample').innerHTML = `
+            <strong style="color:var(--success)">Elite Model Answer:</strong><br>
+            Nowadays, social media has become an essential platform for every user. While it offers many benefits, there are also significant drawbacks to consider.
+
+On the one hand, social media is highly informative and interactive. It allows people to keep up with friends and share content globally. When a post goes viral due to the algorithm, it creates massive engagement and brings people together. Many influential influencers also use these platforms to promote positive ideas or products.
+
+On the other hand, the addictive nature of scrolling can be time-consuming. Many teenagers are glued to their phones, which often leads to social media addiction. Furthermore, online environments can sometimes become toxic due to cyberbullying. Users also face risks regarding their privacy and the spread of fake news.
+
+In conclusion, although social media is a powerful tool, we must be careful. We should cut down on screen time and log out regularly to avoid the negative effects of being constantly online.
+        `;
+        document.getElementById('writing-sample').classList.remove('hidden');
+    }
+</script>
+</body>
+</html>

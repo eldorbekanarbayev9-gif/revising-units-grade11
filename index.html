@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Hub | Master Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #f59e0b;
+            --secondary: #ef4444;
+            --dark: #111827;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background: linear-gradient(135deg, #1f2937, #111827);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .hub-container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 40px;
+            padding: 40px;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.6);
+            text-align: center;
+        }
+
+        h1 { font-size: 2.5rem; color: var(--primary); margin-bottom: 10px; }
+        p.subtitle { margin-bottom: 40px; opacity: 0.7; font-weight: 300; }
+
+        .master-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .unit-card {
+            aspect-ratio: 1 / 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            padding: 20px;
+        }
+
+        .unit-card:hover {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(245, 158, 11, 0.3);
+            border-color: transparent;
+        }
+
+        .icon { font-size: 2.5rem; margin-bottom: 15px; }
+        .unit-title { font-weight: 700; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; }
+        .unit-desc { font-size: 0.75rem; opacity: 0.6; margin-top: 8px; }
+
+        @media (max-width: 768px) {
+            .master-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 480px) {
+            .master-grid { grid-template-columns: 1fr; }
+            .unit-card { aspect-ratio: 2.5 / 1; flex-direction: row; justify-content: flex-start; gap: 20px; }
+            .icon { margin-bottom: 0; font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="hub-container">
+    <h1>English Hub</h1>
+    <p class="subtitle">Select a module to begin your practice</p>
+
+    <div class="master-grid">
+        <a href="14 Let's cook.html" class="unit-card">
+            <div class="icon">🍳</div>
+            <div class="unit-title">Let's Cook</div>
+            <div class="unit-desc">Vocab & Grammar</div>
+        </a>
+
+        <a href="reported-speech.html" class="unit-card">
+            <div class="icon">💬</div>
+            <div class="unit-title">Reported Speech</div>
+            <div class="unit-desc">Indirect Communication</div>
+        </a>
+
+        <a href="articles.html" class="unit-card">
+            <div class="icon">📘</div>
+            <div class="unit-title">Articles</div>
+            <div class="unit-desc">A, An, The & Zero</div>
+        </a>
+
+        <a href="passive-voice.html" class="unit-card">
+            <div class="icon">⚙️</div>
+            <div class="unit-title">Passive Voice</div>
+            <div class="unit-desc">Sentence Structure</div>
+        </a>
+
+        <a href="modals.html" class="unit-card">
+            <div class="icon">💡</div>
+            <div class="unit-title">Modals</div>
+            <div class="unit-desc">Obligation & Advice</div>
+        </a>
+
+        <a href="social media.html" class="unit-card">
+            <div class="icon">📱</div>
+            <div class="unit-title">Social Media</div>
+            <div class="unit-desc">Topic-Based Vocabulary</div>
+        </a>
+
+        <a href="Unit 15.html" class="unit-card">
+            <div class="icon">🏙️🌳</div>
+            <div class="unit-title">City & Countryside</div>
+            <div class="unit-desc">Revision & Matching &Quiz</div>
+        </a>
+
+        <a href="cinema.html" class="unit-card">
+            <div class="icon">🎬</div>
+            <div class="unit-title">Cinema</div>
+            <div class="unit-desc">Revision & Tasks</div>
+        </a>
+
+        <a href="travel.html" class="unit-card">
+            <div class="icon">✈️</div>
+            <div class="unit-title">Travel</div>
+            <div class="unit-desc">Revision & Tasks</div>
+        </a>
+
+        <div class="unit-card" style="opacity: 0.4; cursor: default;">
+            <div class="icon">🔒</div>
+            <div class="unit-title">Next Unit</div>
+            <div class="unit-desc">Coming Soon</div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

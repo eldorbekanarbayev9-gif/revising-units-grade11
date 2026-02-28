@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media Masterclass</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #a855f7;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            text-align: center;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .hidden { display: none !important; }
+
+        h2 { margin-bottom: 20px; font-size: 2rem; background: linear-gradient(to right, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #475569;
+            background: rgba(15, 23, 42, 0.6);
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        button {
+            padding: 12px 30px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        button:hover { transform: translateY(-2px); opacity: 0.9; }
+
+        /* Vocabulary Cards */
+        .vocab-card {
+            background: rgba(255,255,255,0.05);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .nav-btns { display: flex; justify-content: space-between; margin-top: 20px; }
+
+        /* Matching Section */
+        .matching-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            background: rgba(255,255,255,0.03);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .timer { font-size: 1.5rem; color: #fb7185; font-weight: bold; margin-bottom: 10px; }
+        
+        .sample-box {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid #10b981;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="section-name" class="container">
+        <h2>Xush Kelibsiz!</h2>
+        <p style="margin-bottom: 20px;">Iltimos, ismingizni kiriting:</p>
+        <input type="text" id="username" placeholder="Ismingiz...">
+        <button onclick="startApp()">Boshlash</button>
+    </div>
+
+    <div id="section-1" class="container hidden">
+        <h2 id="welcome-msg"></h2>
+        <div id="vocab-content" class="vocab-card">
+            </div>
+        <div class="nav-btns">
+            <button onclick="prevVocab()">Orqaga</button>
+            <button onclick="nextVocab()">Keyingisi</button>
+        </div>
+    </div>
+
+    <div id="section-2" class="container hidden">
+        <h2>Revision: Matching</h2>
+        <div id="matching-list"></div>
+        <button onclick="checkMatching()" style="margin-top: 20px;">Tekshirish</button>
+        <button id="to-reading" class="hidden" onclick="showSection(3)">Readingga o'tish</button>
+    </div>
+
+    <div id="section-3" class="container hidden">
+        <h2>Reading Practice</h2>
+        <div id="reading-content"></div>
+        <button onclick="nextReading()" id="read-btn">Keyingi Matn</button>
+    </div>
+
+    <div id="section-4" class="container hidden">
+        <h2>Speaking Section</h2>
+        <p id="speak-q" style="font-style: italic; font-size: 1.2rem;"></p>
+        <div id="speak-timer" class="timer">20</div>
+        <div id="speak-sample" class="sample-box hidden"></div>
+        <button onclick="nextSpeaking()" id="speak-btn">Savolni ko'rish</button>
+    </div>
+
+    <div id="section-5" class="container hidden">
+        <h2>Writing Task (20 min)</h2>
+        <p>Topic: The impact of social media on modern society. (Min: 100 words)</p>
+        <div id="write-timer" class="timer">20:00</div>
+        <textarea id="writing-area" rows="8" placeholder="Yozishni boshlang..."></textarea>
+        <div id="word-count">Words: 0</div>
+        <button onclick="submitWriting()">Submit</button>
+        <div id="write-sample" class="sample-box hidden"></div>
+    </div>
+
+    <script>
+        let currentUser = "";
+        const vocabData = [
+            { w: "platform", t: "Noun", m: "ijtimoiy tarmoq platformasi", e: "Instagram is a popular social media platform." },
+            { w: "addictive", t: "Adjective", m: "qaram qiluvchi", e: "Social media can be addictive." },
+            { w: "scroll", t: "Verb", m: "pastga surib ko'rmoq", e: "I scroll through Instagram every evening." },
+            { w: "go viral", t: "Idiom", m: "tez mashhur bo'lish", e: "His video went viral overnight." },
+            { w: "influencer", t: "Noun", m: "bloger", e: "Influencers promote products." }
+        ];
+
+        let vIdx = 0;
+        function startApp() {
+            currentUser = document.getElementById('username').value;
+            if(!currentUser) return alert("Ism kiriting!");
+            showSection(1);
+            document.getElementById('welcome-msg').innerText = `Salom, ${currentUser}!`;
+            updateVocab();
+        }
+
+        function showSection(num) {
+            document.querySelectorAll('.container').forEach(c => c.classList.add('hidden'));
+            document.getElementById(`section-${num}`).classList.remove('hidden');
+        }
+
+        // Section 1 logic
+        function updateVocab() {
+            const item = vocabData[vIdx];
+            document.getElementById('vocab-content').innerHTML = `
+                <h3>${item.w} <small>(${item.t})</small></h3>
+                <p style="color: #a855f7; margin: 10px 0;">${item.m}</p>
+                <p><i>"${item.e}"</i></p>
+            `;
+        }
+        function nextVocab() {
+            if(vIdx < vocabData.length - 1) { vIdx++; updateVocab(); }
+            else { showSection(2); setupMatching(); }
+        }
+        function prevVocab() { if(vIdx > 0) { vIdx--; updateVocab(); } }
+
+        // Section 2 Matching
+        function setupMatching() {
+            const list = document.getElementById('matching-list');
+            list.innerHTML = vocabData.map((v, i) => `
+                <div class="matching-item">
+                    <span>${v.w}</span>
+                    <select id="match-${i}">
+                        <option value="">Tanlang...</option>
+                        ${vocabData.map(opt => `<option value="${opt.m}">${opt.m}</option>`).join('')}
+                    </select>
+                </div>
+            `).join('');
+        }
+        function checkMatching() {
+            let correct = 0;
+            vocabData.forEach((v, i) => {
+                const val = document.getElementById(`match-${i}`).value;
+                if(val === v.m) correct++;
+            });
+            alert(`Natija: ${correct}/${vocabData.length}`);
+            document.getElementById('to-reading').classList.remove('hidden');
+        }
+
+        // Section 3 Reading (Simplified for demo)
+        let rIdx = 0;
+        const readings = [
+            { t: "Many people use this **platform** for business. It is very **informative**.", q: "What is the platform used for?", a: ["Business", "Gaming"], c: 0 },
+            { t: "Social media can be **addictive**. Users **scroll** for hours.", q: "What do users do for hours?", a: ["Sleep", "Scroll"], c: 1 }
+        ];
+        function nextReading() {
+            if(rIdx < readings.length) {
+                const r = readings[rIdx];
+                document.getElementById('reading-content').innerHTML = `
+                    <p>${r.t}</p>
+                    <div style="margin-top:15px">
+                        ${r.a.map((ans, i) => `<button onclick="ansRead(${i}, ${r.c})" style="margin:5px">${ans}</button>`).join('')}
+                    </div>
+                `;
+                rIdx++;
+            } else { showSection(4); startSpeaking(); }
+        }
+        function ansRead(i, c) { alert(i === c ? "To'g'ri!" : "Xato!"); }
+
+        // Section 4 Speaking
+        let sIdx = 0;
+        const speakQs = ["Do you think social media is a waste of time?", "Who is your favorite influencer?"];
+        const speakSamples = ["Sample: In my opinion, it depends on usage...", "Sample: My favorite influencer is..."];
+        
+        function startSpeaking() {
+            if(sIdx < speakQs.length) {
+                document.getElementById('speak-q').innerText = speakQs[sIdx];
+                document.getElementById('speak-sample').classList.add('hidden');
+                let time = 20;
+                let timer = setInterval(() => {
+                    time--;
+                    document.getElementById('speak-timer').innerText = time;
+                    if(time <= 0) {
+                        clearInterval(timer);
+                        document.getElementById('speak-sample').innerText = speakSamples[sIdx];
+                        document.getElementById('speak-sample').classList.remove('hidden');
+                        sIdx++;
+                    }
+                }, 1000);
+            } else { showSection(5); startWritingTimer(); }
+        }
+        function nextSpeaking() { startSpeaking(); }
+
+        // Section 5 Writing
+        function startWritingTimer() {
+            let wTime = 1200;
+            let wTimer = setInterval(() => {
+                wTime--;
+                let m = Math.floor(wTime/60);
+                let s = wTime%60;
+                document.getElementById('write-timer').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+                if(wTime <= 0) { clearInterval(wTimer); submitWriting(); }
+            }, 1000);
+        }
+        function submitWriting() {
+            document.getElementById('writing-area').disabled = true;
+            document.getElementById('write-sample').innerHTML = "<strong>Sample Answer:</strong><br>Social media has changed the world. It is a powerful <b>platform</b> that connects people. However, it can be <b>addictive</b>. We should <b>cut down on</b> screen time to be healthy...";
+            document.getElementById('write-sample').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

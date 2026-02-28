@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 15 | Ultimate Assessment</title>
+    <style>
+        :root {
+            --bg: #05070a;
+            --card: #0f172a;
+            --gold: #d4af37;
+            --text: #ffffff;
+            --success: #10b981;
+            --border: rgba(255,255,255,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); }
+        .hidden { display: none !important; }
+
+        /* Auth Screen */
+        #auth-screen {
+            height: 100vh; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; text-align: center;
+        }
+
+        .input-box {
+            background: var(--card); border: 1px solid var(--border);
+            padding: 15px; border-radius: 10px; color: white; width: 300px; margin-bottom: 20px;
+        }
+
+        /* Main UI */
+        header {
+            padding: 20px 5%; display: flex; justify-content: space-between;
+            border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 10;
+        }
+
+        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+        .card { background: var(--card); border-radius: 15px; padding: 25px; margin-bottom: 25px; border: 1px solid var(--border); }
+
+        /* Matching */
+        .matching-row { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-bottom: 10px; }
+        .term { background: var(--gold); color: black; padding: 10px; border-radius: 8px; font-weight: bold; font-size: 0.9rem; }
+        select { background: #1e293b; color: white; border: 1px solid var(--border); padding: 10px; border-radius: 8px; width: 100%; }
+        select.correct { border-color: var(--success); color: var(--success); }
+
+        /* Quiz */
+        .quiz-option {
+            width: 100%; padding: 12px; background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border); border-radius: 8px; color: white;
+            text-align: left; margin-bottom: 8px; cursor: pointer;
+        }
+        .quiz-option.correct { background: var(--success) !important; }
+
+        .btn-gold {
+            background: var(--gold); color: black; padding: 15px 30px;
+            border-radius: 10px; border: none; font-weight: bold; cursor: pointer; width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="auth-screen">
+        <h1 style="color: var(--gold); margin-bottom: 20px;">UNIT 15: MASTER TEST</h1>
+        <input type="text" id="username" class="input-box" placeholder="Ismingizni kiriting...">
+        <button class="btn-gold" style="width: 300px;" onclick="startApp()">Testni Boshlash</button>
+    </div>
+
+    <div id="app-content" class="hidden">
+        <header>
+            <div id="user-tag" style="font-weight: bold; color: var(--gold);"></div>
+            <div>XP: <span id="xp-val" style="color: var(--gold);">0</span></div>
+        </header>
+
+        <div class="container">
+            <div class="card">
+                <h2>I. Matching (15 ta)</h2>
+                <div id="matching-area" style="margin-top: 20px;"></div>
+            </div>
+
+            <div class="card">
+                <h2>II. Quiz (15 ta)</h2>
+                <div id="quiz-area" style="margin-top: 20px;">
+                    <h3 id="q-text" style="margin-bottom: 15px;"></h3>
+                    <div id="q-options"></div>
+                </div>
+            </div>
+
+            <button class="btn-gold" onclick="finish()">Natijani Ko'rish</button>
+        </div>
+    </div>
+
+    <script>
+        const DATA = [
+            { w: "Pollution", d: "Atrof-muhitning chiqindilar bilan ifloslanishi" },
+            { w: "Wildlife", d: "Yovvoyi tabiat (hayvonlar va o'simliklar)" },
+            { w: "Ruins", d: "Eski binoning xarobalari" },
+            { w: "Valley", d: "Tog'lar orasidagi pasttekislik " },
+            { w: "Bug", d: "Kichik hasharot" },
+            { w: "Season", d: "Yil fasllaridan biri" },
+            { w: "Historic", d: "Tarixiy ahamiyatga ega bino yoki joy" },
+            { w: "Facilities", d: "Qulayliklar (shifoxona, sport zali va h.k.)" },
+            { w: "Architecture", d: "Binolarning dizayni va uslubi" },
+            { w: "Street light", d: "Ko'chadagi chiroq (ustunli)" },
+            { w: "Air conditioning", d: "Havoni sovutish tizimi" },
+            { w: "Open spaces", d: "Binolar qurilmagan ochiq maydonlar" },
+            { w: "Health centre", d: "Mahalliy tibbiyot markazi" },
+            { w: "Modern", d: "Zamonaviy uslubda qurilgan" },
+            { w: "Catch up with", d: "Yaqin do'st bilan ko'rishib, yangiliklarni almashish" },
+            { w: "End up", d: "Kutilmaganda biror joyda bo'lib qolish" },
+            { w: "Move in", d: "Yangi uyga ko'chib kirish" },
+            { w: "Move out", d: "Uydan ko'chib ketish" },
+            { w: "Show around", d: "Biror joyni aylantirib tanishtirish" },
+            { w: "Stay in", d: "Ko'chaga chiqmasdan uyda o'tirish" }
+        ];
+
+        let xp = 0;
+        let quizIdx = 0;
+        let quizPool = [];
+
+        function startApp() {
+            const name = document.getElementById('username').value;
+            if (!name) return alert("Ismingizni yozing!");
+            
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-content').classList.remove('hidden');
+            document.getElementById('user-tag').innerText = "O'quvchi: " + name;
+
+            initMatching();
+            quizPool = [...DATA].sort(() => 0.5 - Math.random()).slice(0, 15);
+            loadQuiz();
+        }
+
+        function initMatching() {
+            const area = document.getElementById('matching-area');
+            const subset = [...DATA].sort(() => 0.5 - Math.random()).slice(0, 15);
+            const defs = subset.map(item => item.d).sort(() => 0.5 - Math.random());
+
+            subset.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'matching-row';
+                row.innerHTML = `
+                    <div class="term">${item.w}</div>
+                    <select onchange="checkMatch(this, '${item.d}')">
+                        <option value="">Tanlang...</option>
+                        ${defs.map(d => `<option value="${d}">${d}</option>`).join('')}
+                    </select>
+                `;
+                area.appendChild(row);
+            });
+        }
+
+        function checkMatch(el, correct) {
+            if (el.value === correct) {
+                el.classList.add('correct');
+                el.disabled = true;
+                xp += 20;
+                document.getElementById('xp-val').innerText = xp;
+            }
+        }
+
+        function loadQuiz() {
+            if (quizIdx >= 15) {
+                document.getElementById('quiz-area').innerHTML = "<h3>Quiz tugadi!</h3>";
+                return;
+            }
+            const q = quizPool[quizIdx];
+            document.getElementById('q-text').innerText = `${quizIdx + 1}. "${q.w}" so'zining ma'nosi nima?`;
+            const opts = document.getElementById('q-options');
+            opts.innerHTML = '';
+
+            let choices = [q.d];
+            while(choices.length < 4) {
+                let r = DATA[Math.floor(Math.random()*DATA.length)].d;
+                if(!choices.includes(r)) choices.push(r);
+            }
+            choices.sort(() => 0.5 - Math.random());
+
+            choices.forEach(c => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-option';
+                btn.innerText = c;
+                btn.onclick = () => {
+                    if(c === q.d) xp += 30;
+                    quizIdx++;
+                    document.getElementById('xp-val').innerText = xp;
+                    loadQuiz();
+                };
+                opts.appendChild(btn);
+            });
+        }
+
+        function finish() {
+            const name = document.getElementById('username').value;
+            alert(`Tabriklaymiz, ${name}! Siz jami ${xp} XP to'pladingiz.`);
+            location.reload();
+        }
+    </script>
+</body>
+</html>

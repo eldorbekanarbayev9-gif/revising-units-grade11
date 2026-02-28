@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modals: Obligation & Advice - English Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #f59e0b;
+            --secondary: #ef4444;
+            --dark: #111827;
+            --glass: rgba(255, 255, 255, 0.1);
+            --correct: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background: linear-gradient(135deg, #1f2937, #111827);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 750px;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 32px;
+            padding: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6);
+        }
+
+        .hidden { display: none; }
+        h1, h2 { text-align: center; color: var(--primary); margin-bottom: 20px; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.2);
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            width: 100%;
+            margin-top: 25px;
+        }
+
+        .btn-square {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            font-size: 1.1rem;
+            border-radius: 24px;
+            text-transform: uppercase;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            color: white;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-square:hover {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+            box-shadow: 0 15px 30px rgba(245, 158, 11, 0.4);
+        }
+
+        .score-board {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .score-item { border-left: 4px solid var(--primary); padding-left: 12px; font-size: 0.9rem; }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .option {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .option:hover { background: rgba(255,255,255,0.2); }
+        .selected { background: var(--primary) !important; border-color: white; }
+
+        .reading-text {
+            background: rgba(0,0,0,0.2);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--secondary);
+            font-style: italic;
+        }
+
+        .status-bar { text-align: center; margin-bottom: 15px; opacity: 0.7; font-size: 0.85rem; }
+
+        @media (max-width: 480px) {
+            .menu-grid { grid-template-columns: 1fr; }
+            .btn-square { aspect-ratio: 2 / 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div id="login-screen">
+        <h1>💡 Modals Hub</h1>
+        <p style="text-align:center; margin-bottom:20px; opacity:0.8;">Obligation, Necessity & Advice Practice</p>
+        <input type="text" id="username" placeholder="Enter your name...">
+        <button class="btn" style="background: linear-gradient(45deg, var(--primary), var(--secondary));" onclick="startApp()">Enter Class</button>
+    </div>
+
+    <div id="home-screen" class="hidden">
+        <h2 id="greet-user">Welcome!</h2>
+        <div class="score-board">
+            <div class="score-item">Part 1 (MCQ): <span id="s-p1">0</span></div>
+            <div class="score-item">Part 2 (Fill): <span id="s-p2">0</span></div>
+            <div class="score-item">Part 3 (Rewrite): <span id="s-p3">0</span></div>
+            <div class="score-item">Total Score: <span id="s-total">0</span></div>
+            <div class="score-item" style="grid-column: span 2; font-weight: bold; color: var(--primary); text-align: center; border: none; font-size: 1.1rem;">
+                PROGRESS: <span id="s-progress">0</span> / 20
+            </div>
+        </div>
+
+        <div class="menu-grid">
+            <button class="btn-square" onclick="openSection('part1')">1. Multiple<br>Choice</button>
+            <button class="btn-square" onclick="openSection('part2')">2. Fill in<br>the Blanks</button>
+            <button class="btn-square" onclick="openSection('part3')">3. Sentence<br>Rewrite</button>
+            <button class="btn-square" style="opacity: 0.5; cursor: not-allowed;">4. Coming<br>Soon</button>
+        </div>
+    </div>
+
+    <div id="game-area" class="hidden">
+        <div class="status-bar" id="game-status">Question 1/8</div>
+        <div id="game-content"></div>
+        
+        <div style="display:flex; gap:10px; margin-top:20px;">
+            <button class="btn" style="background:#4b5563; flex:1" onclick="changeQ(-1)" id="prev-btn">Prev</button>
+            <button class="btn" style="background:#4b5563; flex:1" onclick="changeQ(1)" id="next-btn">Next</button>
+        </div>
+        <button class="btn" id="submit-btn" style="background:var(--correct); margin-top:10px; display:none;" onclick="finishSection()">Finish Section</button>
+        <button class="btn" style="background:transparent; border: 1px solid rgba(255,255,255,0.2); margin-top:10px;" onclick="goHome()">Menu</button>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2>Section Done!</h2>
+        <div id="result-info" style="text-align:center; font-size:1.5rem; margin:30px 0; color: var(--primary);"></div>
+        <button class="btn" style="background: linear-gradient(45deg, var(--primary), var(--secondary));" onclick="goHome()">Back to Home</button>
+    </div>
+</div>
+
+<script>
+    let studentName = "";
+    let currentMode = "";
+    let currentIdx = 0;
+    let scores = { part1: 0, part2: 0, part3: 0 };
+    let userAnswers = [];
+
+    const db = {
+        part1: [
+            { q: "You ____ finish your homework before going out. (advice)", o: ["must", "should", "needn't"], a: 1 },
+            { q: "Employees ____ wear safety helmets on site. (obligation)", o: ["need to", "don’t have to", "ought to"], a: 0 },
+            { q: "We ____ bring snacks; hotel provides everything. (not necessary)", o: ["must", "needn’t", "should"], a: 1 },
+            { q: "You ____ submit the report by 5 p.m. (necessity)", o: ["have to", "should", "don’t need to"], a: 0 },
+            { q: "Students ____ respect their teachers. (moral obligation)", o: ["ought to", "must", "needn’t"], a: 0 },
+            { q: "He ____ wear a uniform, but most people choose to. (optional)", o: ["needn’t", "must", "have to"], a: 0 },
+            { q: "You ____ take a break; you look exhausted. (advice)", o: ["should", "need to", "must"], a: 0 },
+            { q: "Visitors ____ pay an entrance fee to the museum. (obligation)", o: ["have to", "should", "don’t have to"], a: 0 }
+        ],
+        part2: [
+            { q: "I ______ go to the dentist; my tooth doesn’t hurt. (not necessary)", type: "input", a: "needn't" },
+            { q: "You ______ wear a helmet when cycling; it’s dangerous. (strong advice)", type: "input", a: "should" },
+            { q: "We ______ leave early if we want to catch the first train. (necessity)", type: "input", a: "have to" },
+            { q: "Employees ______ follow the new safety rules. (obligation)", type: "input", a: "must" },
+            { q: "You ______ forget to call your mother on her birthday. (advice)", type: "input", a: "shouldn't" },
+            { q: "He ______ pay for the tickets; they are free. (not necessary)", type: "input", a: "doesn't have to" },
+            { q: "We ______ be careful when crossing the road. (advice/obligation)", type: "input", a: "must" }
+        ],
+        part3: [
+            { t: "It is necessary for you to study hard.", q: "Rewrite: You ______ hard for the exam.", type: "input", a: "have to study" },
+            { t: "It is not necessary to bring your own lunch.", q: "Rewrite: You ______ bring your own lunch.", type: "input", a: "don't have to" },
+            { t: "It is a good idea to rest before the test.", q: "Rewrite: You ______ before the test.", type: "input", a: "should rest" },
+            { t: "It is necessary to wear a suit at work.", q: "Rewrite: You ______ a suit at work.", type: "input", a: "must wear" },
+            { t: "People say it is important to respect elders.", q: "Rewrite: You ______ respect elders.", type: "input", a: "ought to" }
+        ]
+    };
+
+    function startApp() {
+        studentName = document.getElementById('username').value;
+        if(!studentName) return alert("Please enter your name!");
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('home-screen').classList.remove('hidden');
+        document.getElementById('greet-user').innerText = `Hello, ${studentName}!`;
+        updateScores();
+    }
+
+    function updateScores() {
+        document.getElementById('s-p1').innerText = scores.part1;
+        document.getElementById('s-p2').innerText = scores.part2;
+        document.getElementById('s-p3').innerText = scores.part3;
+        const total = scores.part1 + scores.part2 + scores.part3;
+        document.getElementById('s-total').innerText = total;
+        document.getElementById('s-progress').innerText = total;
+    }
+
+    function openSection(mode) {
+        currentMode = mode;
+        currentIdx = 0;
+        userAnswers = new Array(db[mode].length).fill("");
+        document.getElementById('home-screen').classList.add('hidden');
+        document.getElementById('game-area').classList.remove('hidden');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const container = document.getElementById('game-content');
+        const status = document.getElementById('game-status');
+        const data = db[currentMode][currentIdx];
+        const total = db[currentMode].length;
+
+        status.innerText = `${currentMode.toUpperCase()} - Q ${currentIdx + 1} / ${total}`;
+        container.innerHTML = "";
+
+        if(data.t) container.innerHTML += `<div class="reading-text">${data.t}</div>`;
+        container.innerHTML += `<p style="margin-bottom:20px; font-size:1.1rem;">${data.q}</p>`;
+
+        if(data.type === "input") {
+            container.innerHTML += `<input type="text" id="ans-input" value="${userAnswers[currentIdx]}" oninput="saveTextAns(this.value)" placeholder="Type modal here...">`;
+        } else {
+            data.o.forEach((opt, i) => {
+                container.innerHTML += `<div class="option ${userAnswers[currentIdx] === i ? 'selected' : ''}" onclick="selectOpt(${i})">${opt}</div>`;
+            });
+        }
+
+        document.getElementById('prev-btn').style.visibility = (currentIdx === 0) ? 'hidden' : 'visible';
+        document.getElementById('next-btn').style.display = (currentIdx === total-1) ? 'none' : 'block';
+        document.getElementById('submit-btn').style.display = (currentIdx === total-1) ? 'block' : 'none';
+    }
+
+    function selectOpt(i) { userAnswers[currentIdx] = i; renderQuestion(); }
+    function saveTextAns(val) { userAnswers[currentIdx] = val; }
+    function changeQ(dir) { currentIdx += dir; renderQuestion(); }
+
+    function finishSection() {
+        let correctCount = 0;
+        const data = db[currentMode];
+        
+        data.forEach((item, i) => {
+            let user = String(userAnswers[i]).toLowerCase().trim();
+            let target = String(item.a).toLowerCase().trim();
+            // Fuzzy match for slashes like "must/have to"
+            if (target.includes("/")) {
+                let options = target.split("/");
+                if (options.some(opt => user.includes(opt.trim()))) correctCount++;
+            } else {
+                if(user === target || (item.type === "input" && user.includes(target))) correctCount++;
+            }
+        });
+
+        scores[currentMode] = correctCount;
+        document.getElementById('game-area').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('result-info').innerText = `${correctCount} / ${data.length} Correct!`;
+        updateScores();
+    }
+
+    function goHome() {
+        document.getElementById('game-area').classList.add('hidden');
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('home-screen').classList.remove('hidden');
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passive Voice Mastery - English Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #f59e0b;
+            --secondary: #ef4444;
+            --dark: #111827;
+            --glass: rgba(255, 255, 255, 0.1);
+            --correct: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background: linear-gradient(135deg, #1f2937, #111827);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 750px;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 32px;
+            padding: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6);
+        }
+
+        .hidden { display: none; }
+        h1, h2 { text-align: center; color: var(--primary); margin-bottom: 20px; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.2);
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            width: 100%;
+            margin-top: 25px;
+        }
+
+        .btn-square {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            font-size: 1.1rem;
+            border-radius: 24px;
+            text-transform: uppercase;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            color: white;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-square:hover {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+            box-shadow: 0 15px 30px rgba(245, 158, 11, 0.4);
+        }
+
+        .score-board {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .score-item { border-left: 4px solid var(--primary); padding-left: 12px; font-size: 0.9rem; }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .option {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .option:hover { background: rgba(255,255,255,0.2); }
+        .selected { background: var(--primary) !important; border-color: white; }
+
+        .reading-text {
+            background: rgba(0,0,0,0.2);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--secondary);
+            font-style: italic;
+        }
+
+        .status-bar { text-align: center; margin-bottom: 15px; opacity: 0.7; font-size: 0.85rem; }
+
+        @media (max-width: 480px) {
+            .menu-grid { grid-template-columns: 1fr; }
+            .btn-square { aspect-ratio: 2 / 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div id="login-screen">
+        <h1>⚙️ Passive Voice</h1>
+        <p style="text-align:center; margin-bottom:20px; opacity:0.8;">Practice using passive forms in various contexts.</p>
+        <input type="text" id="username" placeholder="Enter your name...">
+        <button class="btn" style="background: linear-gradient(45deg, var(--primary), var(--secondary));" onclick="startApp()">Start Test</button>
+    </div>
+
+    <div id="home-screen" class="hidden">
+        <h2 id="greet-user">Welcome!</h2>
+        <div class="score-board">
+            <div class="score-item">Part 1 (MCQ): <span id="s-p1">0</span></div>
+            <div class="score-item">Part 2 (Form): <span id="s-p2">0</span></div>
+            <div class="score-item">Part 3 (Rewrite): <span id="s-p3">0</span></div>
+            <div class="score-item">Part 4 (Adv): <span id="s-p4">0</span></div>
+            <div class="score-item" style="grid-column: span 2; font-weight: bold; color: var(--primary); text-align: center; border: none; font-size: 1.1rem;">
+                TOTAL PROGRESS: <span id="s-total">0</span> / 25
+            </div>
+        </div>
+
+        <div class="menu-grid">
+            <button class="btn-square" onclick="openSection('part1')">1. Choose<br>Correct Option</button>
+            <button class="btn-square" onclick="openSection('part2')">2. Complete<br>Passive Forms</button>
+            <button class="btn-square" onclick="openSection('part3')">3. Rewrite<br>in Passive</button>
+            <button class="btn-square" onclick="openSection('part4')">4. Advanced<br>/ Tricky</button>
+        </div>
+    </div>
+
+    <div id="game-area" class="hidden">
+        <div class="status-bar" id="game-status">Question 1/8</div>
+        <div id="game-content"></div>
+        
+        <div style="display:flex; gap:10px; margin-top:20px;">
+            <button class="btn" style="background:#4b5563; flex:1" onclick="changeQ(-1)" id="prev-btn">Prev</button>
+            <button class="btn" style="background:#4b5563; flex:1" onclick="changeQ(1)" id="next-btn">Next</button>
+        </div>
+        <button class="btn" id="submit-btn" style="background:var(--correct); margin-top:10px; display:none;" onclick="finishSection()">Finish Section</button>
+        <button class="btn" style="background:transparent; border: 1px solid rgba(255,255,255,0.2); margin-top:10px;" onclick="goHome()">Menu</button>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2>Section Completed!</h2>
+        <div id="result-info" style="text-align:center; font-size:1.5rem; margin:30px 0; color: var(--primary);"></div>
+        <button class="btn" style="background: linear-gradient(45deg, var(--primary), var(--secondary));" onclick="goHome()">Home</button>
+    </div>
+</div>
+
+<script>
+    let studentName = "";
+    let currentMode = "";
+    let currentIdx = 0;
+    let scores = { part1: 0, part2: 0, part3: 0, part4: 0 };
+    let userAnswers = [];
+
+    const db = {
+        part1: [
+            { q: "Thousands of emails ____ every day in this company.", o: ["send", "are sent", "were sent", "have sent"], a: 1 },
+            { q: "The problem ____ yesterday after a long discussion.", o: ["solves", "was solved", "is solved", "has solved"], a: 1 },
+            { q: "This bridge ____ in 1890 and is still in use today.", o: ["builds", "is built", "was built", "has built"], a: 2 },
+            { q: "The documents ____ before the meeting starts. (necessity)", o: ["must prepare", "must be prepared", "must prepared", "must have prepared"], a: 1 },
+            { q: "English ____ in many countries around the world.", o: ["speaks", "is spoken", "was spoken", "is speaking"], a: 1 },
+            { q: "The decision ____ without consulting the manager. (past)", o: ["was making", "was made", "made", "is made"], a: 1 },
+            { q: "The results ____ tomorrow. (possibility)", o: ["might announce", "might be announced", "are might announced", "might announced"], a: 1 },
+            { q: "A lot of money ____ on advertising last year.", o: ["is spent", "was spent", "spent", "has spent"], a: 1 }
+        ],
+        part2: [
+            { q: "The room ______ (clean) every morning.", type: "input", a: "is cleaned" },
+            { q: "The new policy ______ (introduce) last month.", type: "input", a: "was introduced" },
+            { q: "The homework must ______ (finish) by Friday.", type: "input", a: "be finished" },
+            { q: "Many accidents ______ (cause) by careless driving.", type: "input", a: "are caused" },
+            { q: "The email might ______ (send) to the wrong person.", type: "input", a: "be sent" },
+            { q: "The project ______ (not / complete) on time last year.", type: "input", a: "was not completed" },
+            { q: "Smartphones ______ (use) by millions worldwide.", type: "input", a: "are used" }
+        ],
+        part3: [
+            { t: "Active: They produce cars in Germany.", q: "Rewrite in Passive:", type: "input", a: "Cars are produced in Germany" },
+            { t: "Active: The manager approved the plan.", q: "Rewrite in Passive:", type: "input", a: "The plan was approved by the manager" },
+            { t: "Active: Someone stole my bike yesterday.", q: "Rewrite in Passive:", type: "input", a: "My bike was stolen yesterday" },
+            { t: "Active: You must follow the instructions carefully.", q: "Rewrite in Passive:", type: "input", a: "The instructions must be followed carefully" },
+            { t: "Active: They didn’t inform us about the changes.", q: "Rewrite in Passive:", type: "input", a: "We were not informed about the changes" }
+        ],
+        part4: [
+            { t: "Active: People say that this restaurant serves the best pizza.", q: "Rewrite: It __________________", type: "input", a: "is said that this restaurant serves the best pizza in town" },
+            { t: "Active: They allowed the students to leave early.", q: "Rewrite: The students __________________", type: "input", a: "were allowed to leave early" },
+            { t: "Active: Someone might misunderstand your message.", q: "Rewrite: Your message __________________", type: "input", a: "might be misunderstood" },
+            { t: "Active: They didn’t repair the road properly.", q: "Rewrite: The road __________________", type: "input", a: "was not repaired properly" },
+            { t: "Active: You can see the mountains from here.", q: "Rewrite: The mountains __________________", type: "input", a: "can be seen from here" }
+        ]
+    };
+
+    function startApp() {
+        studentName = document.getElementById('username').value;
+        if(!studentName) return alert("Please enter your name!");
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('home-screen').classList.remove('hidden');
+        document.getElementById('greet-user').innerText = `Hello, ${studentName}!`;
+        updateScores();
+    }
+
+    function updateScores() {
+        document.getElementById('s-p1').innerText = scores.part1;
+        document.getElementById('s-p2').innerText = scores.part2;
+        document.getElementById('s-p3').innerText = scores.part3;
+        document.getElementById('s-p4').innerText = scores.part4;
+        document.getElementById('s-total').innerText = scores.part1 + scores.part2 + scores.part3 + scores.part4;
+    }
+
+    function openSection(mode) {
+        currentMode = mode;
+        currentIdx = 0;
+        userAnswers = new Array(db[mode].length).fill("");
+        document.getElementById('home-screen').classList.add('hidden');
+        document.getElementById('game-area').classList.remove('hidden');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const container = document.getElementById('game-content');
+        const status = document.getElementById('game-status');
+        const data = db[currentMode][currentIdx];
+        const total = db[currentMode].length;
+
+        status.innerText = `${currentMode.replace('part','Part ')} - Q ${currentIdx + 1} / ${total}`;
+        container.innerHTML = "";
+
+        if(data.t) container.innerHTML += `<div class="reading-text">${data.t}</div>`;
+        container.innerHTML += `<p style="margin-bottom:20px; font-size:1.1rem;">${data.q}</p>`;
+
+        if(data.type === "input") {
+            container.innerHTML += `<input type="text" id="ans-input" value="${userAnswers[currentIdx]}" oninput="saveTextAns(this.value)" placeholder="Type answer...">`;
+        } else {
+            data.o.forEach((opt, i) => {
+                container.innerHTML += `<div class="option ${userAnswers[currentIdx] === i ? 'selected' : ''}" onclick="selectOpt(${i})">${opt}</div>`;
+            });
+        }
+
+        document.getElementById('prev-btn').style.visibility = (currentIdx === 0) ? 'hidden' : 'visible';
+        document.getElementById('next-btn').style.display = (currentIdx === total-1) ? 'none' : 'block';
+        document.getElementById('submit-btn').style.display = (currentIdx === total-1) ? 'block' : 'none';
+    }
+
+    function selectOpt(i) { userAnswers[currentIdx] = i; renderQuestion(); }
+    function saveTextAns(val) { userAnswers[currentIdx] = val; }
+    function changeQ(dir) { currentIdx += dir; renderQuestion(); }
+
+    function finishSection() {
+        let correctCount = 0;
+        const data = db[currentMode];
+        
+        data.forEach((item, i) => {
+            let user = String(userAnswers[i]).toLowerCase().trim().replace(/[.,!?;]/g,"");
+            let target = String(item.a).toLowerCase().trim().replace(/[.,!?;]/g,"");
+            if(user === target) correctCount++;
+        });
+
+        scores[currentMode] = correctCount;
+        document.getElementById('game-area').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('result-info').innerText = `${correctCount} / ${data.length} Correct Answers!`;
+        updateScores();
+    }
+
+    function goHome() {
+        document.getElementById('game-area').classList.add('hidden');
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('home-screen').classList.remove('hidden');
+    }
+</script>
+
+</body>
+</html>
